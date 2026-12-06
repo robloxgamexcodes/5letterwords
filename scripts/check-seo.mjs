@@ -54,6 +54,20 @@ for (const f of html) {
   if (!noindex && !/og:image" content="[^"]+"/.test(src)) err(rel, 'missing og:image');
 }
 
+
+// Internal link guard: every same-site <a href="/..."> must point at a built page or file (this is what Ahrefs reports as "4XX page" / "Page has links to broken page").
+const known = new Set(files.map((f) => '/' + relative(dist, f).replace(/\\/g, '/')));
+const pageExists = (h) => h === '/' || known.has(h) || known.has(h + '.html') || known.has(h + '/index.html');
+const brokenLinks = new Map();
+for (const f of html) {
+  const rel = relative(dist, f);
+  for (const m of readFileSync(f, 'utf8').matchAll(/<a [^>]*href="(\/[^"#?]*)/g)) {
+    const h = m[1].replace(/\/+$/, '') || '/';
+    if (!pageExists(h)) { if (!brokenLinks.has(h)) brokenLinks.set(h, rel); }
+  }
+}
+for (const [h, from] of brokenLinks) err(from, `broken internal link ${h}`);
+
 const robots = existsSync(join(dist, 'robots.txt')) ? readFileSync(join(dist, 'robots.txt'), 'utf8') : '';
 if (!robots.includes(`Sitemap: ${SITE}/sitemap-index.xml`)) err('robots.txt', `must contain "Sitemap: ${SITE}/sitemap-index.xml" (got: ${robots.trim().replace(/\n/g, ' | ')})`);
 

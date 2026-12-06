@@ -96,6 +96,16 @@ export function listRoutes() {
   return routes;
 }
 
+/**
+ * True only when listRoutes() really generates this exact page. Use this (not hasList) for any link whose value
+ * can be a 2-3 letter prefix/ending, because those pages have their own thresholds (SUFFIX_MIN, length rules).
+ */
+let routeSet: Set<string> | null = null;
+export const listExists = (len: number, kind: ListKind, value: string) => {
+  if (!routeSet) routeSet = new Set(listRoutes().map((r) => `${r.len}:${r.kind}:${r.value}`));
+  return routeSet.has(`${len}:${kind}:${value}`);
+};
+
 /** Pattern collections that have a page for this length. */
 export const collectionsFor = (len: number) => listRoutes().filter((r) => r.len === len && r.kind === 'set').map((r) => r.value);
 

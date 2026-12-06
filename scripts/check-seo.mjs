@@ -6,7 +6,8 @@ import { fileURLToPath } from 'node:url';
 
 const dist = join(fileURLToPath(new URL('..', import.meta.url)), 'dist');
 const SITE = (process.env.PUBLIC_SITE_URL || 'https://5letterwords.se').replace(/\/+$/, '');
-const BAD_HOSTS = ['example.com', '5letter-words.io', 'localhost'];
+// Also guards against copy-paste from the sister sites (musicaldown.se / tiktokio) and unfilled badge placeholders.
+const BAD_HOSTS = ['example.com', '5letter-words.io', 'localhost', 'musicaldown', 'musicallydown', 'tiktokio', 'YOUR-SLUG'];
 const errors = [];
 const warnings = [];
 const err = (f, m) => errors.push(`${f}: ${m}`);
@@ -67,6 +68,23 @@ for (const f of html) {
   }
 }
 for (const [h, from] of brokenLinks) err(from, `broken internal link ${h}`);
+
+// External image guard: every https <img> host (e.g. footer directory badges) must be allowed by vercel.json -> CSP img-src,
+// otherwise the browser silently blocks it and the page shows a broken badge.
+const vercelPath = join(dist, '..', 'vercel.json');
+if (existsSync(vercelPath)) {
+  const vercel = JSON.parse(readFileSync(vercelPath, 'utf8'));
+  const csp = vercel.headers?.flatMap((h) => h.headers).find((h) => h.key === 'Content-Security-Policy')?.value || '';
+  const imgSrc = (csp.match(/img-src ([^;]*)/) || [])[1]?.split(/\s+/) || [];
+  const allowed = (host) => imgSrc.some((e) => e === `https://${host}` || (e.startsWith('https://*.') && host.endsWith(e.slice('https://*'.length))));
+  const badHosts = new Map();
+  for (const f of html) {
+    for (const m of readFileSync(f, 'utf8').matchAll(/<img [^>]*src="https:\/\/([^\/"?]+)/g)) {
+      if (!allowed(m[1]) && !badHosts.has(m[1])) badHosts.set(m[1], relative(dist, f));
+    }
+  }
+  for (const [host, from] of badHosts) err(from, `image host ${host} is not allowed by CSP img-src in vercel.json`);
+}
 
 const robots = existsSync(join(dist, 'robots.txt')) ? readFileSync(join(dist, 'robots.txt'), 'utf8') : '';
 if (!robots.includes(`Sitemap: ${SITE}/sitemap-index.xml`)) err('robots.txt', `must contain "Sitemap: ${SITE}/sitemap-index.xml" (got: ${robots.trim().replace(/\n/g, ' | ')})`);

@@ -1,0 +1,67 @@
+diff -ruN '--exclude=node_modules' '--exclude=dist' '--exclude=.astro' -x package-lock.json orig/5letterwords-main/scripts/check-seo.mjs 5letterwords-main/scripts/check-seo.mjs
+--- orig/5letterwords-main/scripts/check-seo.mjs	2026-11-28 06:00:23.000000000 +0000
++++ 5letterwords-main/scripts/check-seo.mjs	2026-12-06 12:04:00.711830232 +0000
+@@ -54,6 +54,20 @@
+   if (!noindex && !/og:image" content="[^"]+"/.test(src)) err(rel, 'missing og:image');
+ }
+ 
++
++// Internal link guard: every same-site <a href="/..."> must point at a built page or file (this is what Ahrefs reports as "4XX page" / "Page has links to broken page").
++const known = new Set(files.map((f) => '/' + relative(dist, f).replace(/\\/g, '/')));
++const pageExists = (h) => h === '/' || known.has(h) || known.has(h + '.html') || known.has(h + '/index.html');
++const brokenLinks = new Map();
++for (const f of html) {
++  const rel = relative(dist, f);
++  for (const m of readFileSync(f, 'utf8').matchAll(/<a [^>]*href="(\/[^"#?]*)/g)) {
++    const h = m[1].replace(/\/+$/, '') || '/';
++    if (!pageExists(h)) { if (!brokenLinks.has(h)) brokenLinks.set(h, rel); }
++  }
++}
++for (const [h, from] of brokenLinks) err(from, `broken internal link ${h}`);
++
+ const robots = existsSync(join(dist, 'robots.txt')) ? readFileSync(join(dist, 'robots.txt'), 'utf8') : '';
+ if (!robots.includes(`Sitemap: ${SITE}/sitemap-index.xml`)) err('robots.txt', `must contain "Sitemap: ${SITE}/sitemap-index.xml" (got: ${robots.trim().replace(/\n/g, ' | ')})`);
+ 
+diff -ruN '--exclude=node_modules' '--exclude=dist' '--exclude=.astro' -x package-lock.json orig/5letterwords-main/src/components/BrowseLists.astro 5letterwords-main/src/components/BrowseLists.astro
+--- orig/5letterwords-main/src/components/BrowseLists.astro	2026-11-28 06:00:23.000000000 +0000
++++ 5letterwords-main/src/components/BrowseLists.astro	2026-12-06 12:03:54.512416604 +0000
+@@ -1,6 +1,6 @@
+ ---
+ import { ALPHABET, LENGTHS, listPath, type ListKind } from '../lib/site';
+-import { hasList, prefixCounts, suffixCounts } from '../lib/words';
++import { hasList, listExists, prefixCounts, suffixCounts } from '../lib/words';
+ interface Props { len: number; currentStart?: string; currentEnd?: string; currentContain?: string; prefixLetter?: string; kind?: ListKind; value?: string; }
+ const { len, currentStart, currentEnd, currentContain, prefixLetter, kind, value } = Astro.props;
+ const starts = ALPHABET.filter((l) => hasList(len, 'start', l));
+@@ -10,9 +10,9 @@
+ // Endings (ER, ED, ING...) that finish in this page's last letter.
+ const suffixLetter = kind === 'end' && value ? value[value.length - 1] : undefined;
+ const suffixes = suffixLetter ? suffixCounts(len, suffixLetter) : [];
+-// Same list for the other word lengths (e.g. 4 / 6 / 7 letter words starting with CO), only where that page exists.
++// Same list for the other word lengths (e.g. 4 / 6 / 7 letter words starting with CO), only where that page is actually generated.
+ const kindText = kind === 'start' ? 'starting with' : kind === 'end' ? 'ending in' : 'containing';
+-const others = kind && kind !== 'set' && value ? LENGTHS.filter((n) => n !== len && (hasList(n, kind, value) || suffixCounts(n, value[value.length - 1]).some((x) => x.suffix === value))) : [];
++const others = kind && kind !== 'set' && value ? LENGTHS.filter((n) => n !== len && listExists(n, kind, value)) : [];
+ ---
+ <section class="browse card block" aria-labelledby="browse-title">
+   <p class="eyebrow" id="browse-title">Browse {len} letter words</p>
+diff -ruN '--exclude=node_modules' '--exclude=dist' '--exclude=.astro' -x package-lock.json orig/5letterwords-main/src/lib/words.ts 5letterwords-main/src/lib/words.ts
+--- orig/5letterwords-main/src/lib/words.ts	2026-11-28 06:00:23.000000000 +0000
++++ 5letterwords-main/src/lib/words.ts	2026-12-06 12:03:54.511917722 +0000
+@@ -96,6 +96,16 @@
+   return routes;
+ }
+ 
++/**
++ * True only when listRoutes() really generates this exact page. Use this (not hasList) for any link whose value
++ * can be a 2-3 letter prefix/ending, because those pages have their own thresholds (SUFFIX_MIN, length rules).
++ */
++let routeSet: Set<string> | null = null;
++export const listExists = (len: number, kind: ListKind, value: string) => {
++  if (!routeSet) routeSet = new Set(listRoutes().map((r) => `${r.len}:${r.kind}:${r.value}`));
++  return routeSet.has(`${len}:${kind}:${value}`);
++};
++
+ /** Pattern collections that have a page for this length. */
+ export const collectionsFor = (len: number) => listRoutes().filter((r) => r.len === len && r.kind === 'set').map((r) => r.value);
+ 

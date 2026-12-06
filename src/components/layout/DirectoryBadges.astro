@@ -79,7 +79,9 @@ const duration = `${badges.length * 3}s`;
   .badge-carousel-group img { display: block; flex: 0 0 auto; width: 120px; height: 36px; object-fit: contain; }
 
   /* Pause while the visitor interacts with the carousel */
-  .badge-carousel:hover .badge-carousel-track,
+  @media (hover: hover) {
+    .badge-carousel:hover .badge-carousel-track { animation-play-state: paused; }
+  }
   .badge-carousel:focus-within .badge-carousel-track { animation-play-state: paused; }
 
   @media (max-width: 640px) {
@@ -87,10 +89,9 @@ const duration = `${badges.length * 3}s`;
     .badge-carousel-group img { width: 110px; height: 34px; }
     .badge-carousel-track { animation-duration: calc(var(--badge-duration, 100s) * 0.85); }
   }
-  /* Respect "reduce motion": no animation, the row scrolls by hand and the duplicate group is hidden */
+  /* Reduced-motion visitors (OS "animations off" setting): keep the marquee, but much slower and still pausable,
+     so the carousel never looks frozen/broken. Remove this block to make it fully static instead. */
   @media (prefers-reduced-motion: reduce) {
-    .badge-carousel { overflow-x: auto; }
-    .badge-carousel-track { animation: none; }
-    .badge-carousel-group[aria-hidden='true'] { display: none; }
+    .badge-carousel-track { animation-duration: calc(var(--badge-duration, 100s) * 2.5); }
   }
 </style>

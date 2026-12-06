@@ -1,40 +1,137 @@
 ---
+/**
+ * Footer.astro
+ * Branded footer: wave edge, site-name watermark, brand block, link columns, directory badge carousel
+ * (see DirectoryBadges.astro / src/data/directories.ts) and a bottom bar with the display settings.
+ */
 import { FOOTER_COLUMNS, SITE } from '../../lib/site';
+import { DIRECTORY_SETTINGS } from '../../data/directories';
+import DirectoryBadges from './DirectoryBadges.astro';
+
+const showBadges = DIRECTORY_SETTINGS.sitewide || Astro.url.pathname === '/';
 ---
-<footer class="site-footer">
-  <div class="container">
-    <div class="footer-grid">
-      {FOOTER_COLUMNS.map((col) => (
-        <nav aria-label={col.title}>
-          <h2>{col.title}</h2>
-          <ul>{col.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
-        </nav>
-      ))}
-      <div class="footer-settings">
-        <h2>Settings</h2>
-        <ul>
-          <li>
-            <label class="setting">
-              <span class="setting-name">Dark mode</span>
-              <input type="checkbox" data-setting="dark" />
-              <span class="switch" aria-hidden="true"></span>
-              <span class="setting-state" data-state-for="dark">OFF</span>
-            </label>
-          </li>
-          <li>
-            <label class="setting">
-              <span class="setting-name">Scrabble scores</span>
-              <input type="checkbox" data-setting="scores" />
-              <span class="switch" aria-hidden="true"></span>
-              <span class="setting-state" data-state-for="scores">ON</span>
-            </label>
-          </li>
-        </ul>
+<footer class="site-footer ft">
+  <!-- Wave edge: one inline SVG tile (120x24) repeated across the full width. Fill = --ft-bg so it always matches (light + dark). -->
+  <svg class="ft-wave" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+    <defs>
+      <pattern id="ft-wave-tile" width="120" height="24" patternUnits="userSpaceOnUse">
+        <path d="M0 12Q30-2 60 12T120 12V24H0Z" fill="currentColor"></path>
+      </pattern>
+    </defs>
+    <rect width="100%" height="24" fill="url(#ft-wave-tile)"></rect>
+  </svg>
+
+  <!-- Site-name watermark: low opacity, cropped at the bottom, decorative only -->
+  <div class="ft-watermark" aria-hidden="true"><span>{SITE.name}</span></div>
+
+  <div class="container ft-inner">
+    <div class="ft-main">
+      <!-- Brand -->
+      <div class="ft-brand">
+        <a class="ft-logo" href="/" aria-label={`${SITE.name} homepage`}>5 Letter <span>Words</span></a>
+        <p class="ft-tagline">
+          {SITE.tagline}. 3 to 7 letter word finders, solvers and unscramblers. Free, fast and no signup.
+        </p>
+      </div>
+
+      <!-- Navigation columns -->
+      <div class="ft-cols">
+        {FOOTER_COLUMNS.map((col) => (
+          <nav aria-label={col.title}>
+            <h2>{col.title}</h2>
+            <ul>{col.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+          </nav>
+        ))}
       </div>
     </div>
-    <p class="copyright">©Copyright {SITE.name} {SITE.year}. All rights reserved.</p>
+
+    {showBadges && <DirectoryBadges />}
+
+    <!-- Bottom bar -->
+    <div class="ft-bottom">
+      <p class="ft-copy">©Copyright {SITE.name} {SITE.year}. All rights reserved.</p>
+      <ul class="ft-settings" aria-label="Display settings">
+        <li>
+          <label class="setting">
+            <span class="setting-name">Dark mode</span>
+            <input type="checkbox" data-setting="dark" />
+            <span class="switch" aria-hidden="true"></span>
+            <span class="setting-state" data-state-for="dark">OFF</span>
+          </label>
+        </li>
+        <li>
+          <label class="setting">
+            <span class="setting-name">Scrabble scores</span>
+            <input type="checkbox" data-setting="scores" />
+            <span class="switch" aria-hidden="true"></span>
+            <span class="setting-state" data-state-for="scores">ON</span>
+          </label>
+        </li>
+      </ul>
+    </div>
   </div>
 </footer>
+
+<style is:global>
+  /* Footer colour tokens. Deep brand green in light mode, near-black green in dark mode. */
+  .ft {
+    --ft-bg: #1f5c24;
+    --ft-text: #ffffff;
+    --ft-text-2: rgb(255 255 255 / 0.86);
+    --ft-border: rgb(255 255 255 / 0.22);
+    --ft-accent: #b9efc0;
+    position: relative;
+    margin-top: 72px;
+    padding: 56px 0 calc(24px + env(safe-area-inset-bottom, 0px));
+    background: var(--ft-bg);
+    color: var(--ft-text-2);
+    border-top: 0;
+  }
+  html[data-theme='dark'] .ft {
+    --ft-bg: #0a140e;
+    --ft-text: #edf4ee;
+    --ft-text-2: #a2b2a6;
+    --ft-border: rgb(255 255 255 / 0.12);
+    --ft-accent: #7fd1a3;
+  }
+  .ft-wave { position: absolute; left: 0; right: 0; top: -23px; width: 100%; height: 24px; color: var(--ft-bg); pointer-events: none; }
+  .ft-watermark { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .ft-watermark span {
+    position: absolute; bottom: 0; left: 50%; transform: translate(-50%, 28%);
+    font-weight: 800; line-height: 1; letter-spacing: -0.02em; white-space: nowrap; user-select: none;
+    font-size: clamp(3.5rem, 15vw, 14rem); color: rgb(255 255 255 / 0.07);
+  }
+  .ft-inner { position: relative; z-index: 1; }
+  .ft-main { display: grid; gap: 36px; grid-template-columns: minmax(0, 1fr); }
+  .ft-logo { display: inline-flex; align-items: center; font-size: 22px; font-weight: 800; letter-spacing: -0.01em; text-decoration: none; color: var(--ft-text); }
+  .ft-logo span { color: var(--ft-accent); margin-left: 6px; }
+  .ft-tagline { margin: 12px 0 0; max-width: 340px; font-size: 14px; line-height: 1.7; color: var(--ft-text-2); }
+  .ft-cols { display: grid; gap: 28px 24px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ft h2 { margin: 0 0 14px; font-size: 14px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--ft-text); }
+  .ft ul { list-style: none; margin: 0; padding: 0; }
+  .ft-cols ul { display: grid; gap: 11px; }
+  .ft-cols a { font-size: 14px; text-decoration: none; color: var(--ft-text-2); transition: color .15s; }
+  .ft-cols a:hover, .ft-cols a:focus-visible { color: var(--ft-text); text-decoration: underline; }
+  .ft a:focus-visible { outline: 2px solid var(--ft-accent); outline-offset: 3px; border-radius: 3px; }
+
+  .ft-bottom { margin-top: 32px; padding-top: 22px; border-top: 1px solid var(--ft-border); display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 18px; font-size: 13px; }
+  .ft-copy { margin: 0; color: var(--ft-text-2); text-align: center; }
+  .ft-settings { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 26px; }
+  .ft .setting-name { flex: none; font-size: 13px; color: var(--ft-text-2); }
+  .ft .setting-state { color: var(--ft-text); }
+  .ft .switch { background: rgb(255 255 255 / 0.3); }
+  .ft input:checked + .switch { background: var(--ft-accent); }
+  .ft input:focus-visible + .switch { outline-color: var(--ft-accent); }
+
+  @media (min-width: 640px) { .ft-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 1024px) {
+    .ft-main { grid-template-columns: minmax(0, 1.1fr) minmax(0, 3fr); gap: 48px; }
+    .ft-cols { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .ft-bottom { flex-direction: row; }
+    .ft-copy { text-align: left; }
+  }
+</style>
+
 <script>
   import { SETTINGS_EVENT, loadSettings, saveSettings, type Settings } from '../../lib/settings';
 

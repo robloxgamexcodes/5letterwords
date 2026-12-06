@@ -1,0 +1,96 @@
+---
+/**
+ * DirectoryBadges.astro
+ * Infinite right-to-left carousel of directory badges (outbound links), driven by src/data/directories.ts.
+ * To add / remove / switch off a badge, edit that data file, not this component.
+ */
+import { DIRECTORY_SETTINGS, activeDirectories } from '../../data/directories';
+
+interface Props {
+  title?: string;
+  ariaLabel?: string;
+}
+const { title = DIRECTORY_SETTINGS.title, ariaLabel = '5 Letter Words directory listings' } = Astro.props;
+const badges = activeDirectories();
+
+// Two identical groups => seamless -50% loop (the second group is a hidden duplicate).
+const groups = [false, true];
+// Keep the scroll speed roughly constant no matter how many badges there are.
+const duration = `${badges.length * 3}s`;
+---
+{badges.length > 0 && (
+  <div class="ft-badges">
+    <p class="ft-badges-title">{title}</p>
+    <div class="badge-carousel" role="region" aria-label={ariaLabel} style={`--badge-duration: ${duration}`}>
+      <div class="badge-carousel-track">
+        {groups.map((isClone) => (
+          <ul class="badge-carousel-group" aria-hidden={isClone ? 'true' : undefined}>
+            {badges.map((b) => (
+              <li>
+                <a
+                  href={b.href}
+                  target="_blank"
+                  rel={b.rel ?? 'noopener noreferrer'}
+                  title={b.title}
+                  tabindex={isClone ? -1 : undefined}
+                  aria-label={isClone ? undefined : b.alt}
+                >
+                  <img
+                    src={b.src}
+                    alt=""
+                    width={b.width ?? 120}
+                    height={36}
+                    loading="lazy"
+                    decoding="async"
+                    style={b.autoWidth ? 'height:36px;width:auto;' : b.width ? `width:${b.width}px;` : undefined}
+                  />
+                </a>
+              </li>
+            ))}
+          </ul>
+        ))}
+      </div>
+    </div>
+  </div>
+)}
+
+<!-- Keyframes are global so Astro's style scoping can never break the animation name -->
+<style is:global>
+  @keyframes badge-scroll {
+    from { transform: translate3d(0, 0, 0); }
+    to   { transform: translate3d(-50%, 0, 0); }
+  }
+</style>
+
+<style>
+  .ft-badges { margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--ft-border); }
+  .ft-badges-title { margin: 0 0 14px; text-align: center; font-size: 13px; font-weight: 600; color: var(--ft-text); }
+
+  .badge-carousel { display: block; position: relative; width: 100%; max-width: 100%; overflow: hidden; white-space: nowrap; }
+  .badge-carousel-track {
+    display: flex; flex-wrap: nowrap; width: max-content; max-width: none;
+    animation: badge-scroll var(--badge-duration, 100s) linear infinite;
+    will-change: transform;
+  }
+  .badge-carousel-group { display: flex; flex: 0 0 auto; flex-wrap: nowrap; align-items: center; gap: 32px; padding: 0 32px 0 0; margin: 0; list-style: none; }
+  .badge-carousel-group li { display: flex; flex: 0 0 auto; align-items: center; justify-content: center; }
+  .badge-carousel-group a { display: flex; flex: 0 0 auto; align-items: center; justify-content: center; text-decoration: none; transition: opacity .2s ease; }
+  .badge-carousel-group a:hover { opacity: .7; }
+  .badge-carousel-group img { display: block; flex: 0 0 auto; width: 120px; height: 36px; object-fit: contain; }
+
+  /* Pause while the visitor interacts with the carousel */
+  .badge-carousel:hover .badge-carousel-track,
+  .badge-carousel:focus-within .badge-carousel-track { animation-play-state: paused; }
+
+  @media (max-width: 640px) {
+    .badge-carousel-group { gap: 24px; padding-right: 24px; }
+    .badge-carousel-group img { width: 110px; height: 34px; }
+    .badge-carousel-track { animation-duration: calc(var(--badge-duration, 100s) * 0.85); }
+  }
+  /* Respect "reduce motion": no animation, the row scrolls by hand and the duplicate group is hidden */
+  @media (prefers-reduced-motion: reduce) {
+    .badge-carousel { overflow-x: auto; }
+    .badge-carousel-track { animation: none; }
+    .badge-carousel-group[aria-hidden='true'] { display: none; }
+  }
+</style>

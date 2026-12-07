@@ -44,7 +44,6 @@ const SUBMIT_FIRST = 'Submit 5letterwords.se here, paste your listing URL into h
 export const DIRECTORIES: Directory[] = [
   // ---- Generic badges (enabled) -------------------------------------------------------------------------------
   { name: 'Dofollow.Tools', href: 'https://dofollow.tools', src: 'https://dofollow.tools/badge/badge_light.svg', alt: 'Featured on Dofollow.Tools', enabled: true },
-  { name: 'Super Launch', href: 'https://super-launch.app', src: 'https://super-launch.app/badge/badge_light.svg', alt: 'Featured on Super Launch', enabled: true },
   { name: 'Gets.Tools', href: 'https://gets.tools', src: 'https://gets.tools/badge/badge_light.svg', alt: 'Featured on Gets.Tools', enabled: true },
   { name: 'DeepLaunch', href: 'https://deeplaunch.io', src: 'https://deeplaunch.io/badge/badge_light.svg', alt: 'Featured on DeepLaunch.io', enabled: true },
   { name: 'SuperLaunch List', href: 'https://superlaunchlist.com?ref=https%3A%2F%2F5letterwords.se%2F', src: 'https://superlaunchlist.com/badge.svg', alt: 'Featured on SuperLaunch List', enabled: true },

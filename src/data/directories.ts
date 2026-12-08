@@ -64,6 +64,7 @@ export const DIRECTORIES: Directory[] = [
   { name: 'SubmitMySaas', href: 'https://submitmysaas.com', src: 'https://submitmysaas.com/featured-badge.png', alt: 'Featured on SubmitMySaas', autoWidth: true, enabled: true },
   { name: 'SaaSGrow', href: 'https://saasgrow.app?ref=5letterwords.se', src: 'https://saasgrow.app/api/badge?type=verified&style=light', alt: '5 Letter Words on SaaSGrow', enabled: true },
   { name: 'StartupTrusted', href: 'https://startuptrusted.com?ref=5letterwords.se', src: 'https://startuptrusted.com/api/badge?type=verified&style=light', alt: '5 Letter Words on StartupTrusted', enabled: true },
+  { name: 'CircleSaaS', href: 'https://circlesaasboard.com', src: 'https://circlesaasboard.com/badge.svgt', alt: '5 Letter Words featured on CircleSaaS', enabled: true },
 
   // ---- Listing badges (disabled until the 5letterwords.se listing exists) --------------------------------------
   { name: 'CircleSaaS', href: 'https://circlesaasboard.com', src: 'https://circlesaasboard.com/badge.svg', alt: '5 Letter Words featured on CircleSaaS', enabled: false, note: SUBMIT_FIRST },

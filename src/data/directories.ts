@@ -69,7 +69,7 @@ export const DIRECTORIES: Directory[] = [
   { name: 'CircleSaaS', href: 'https://circlesaasboard.com', src: 'https://circlesaasboard.com/badge.svg', alt: '5 Letter Words featured on CircleSaaS', enabled: false, note: SUBMIT_FIRST },
   { name: 'Forg', href: 'https://forg.to', src: 'https://forg.to/api/badges/shipped/YOUR-SLUG?theme=dark&shape=rounded', alt: '5 Letter Words shipped on Forg', enabled: false, note: SUBMIT_FIRST },
   { name: 'Toolfame', href: 'https://toolfame.com', src: 'https://toolfame.com/badge-light.svg', alt: '5 Letter Words featured on Toolfame', enabled: false, note: SUBMIT_FIRST },
-  { name: 'Fazier', href: 'https://fazier.com', src: 'https://fazier.com/api/v1/public/badges/launch_badges.svg?badge_type=featured&theme=light', alt: '5 Letter Words featured on Fazier', enabled: false, note: SUBMIT_FIRST },
+  { name: 'Fazier', href: 'https://fazier.com/launches/5letterwords.se', src: 'https://fazier.com/api/v1//public/badges/launch_badges.svg?badge_type=featured&theme=light', alt: '5 Letter Words featured on Fazier', enabled: false, note: SUBMIT_FIRST },
   { name: 'Aidirs', href: 'https://aidirs.best', src: 'https://aidirs.best/light.svg', alt: '5 Letter Words on Aidirs', enabled: false, note: SUBMIT_FIRST },
   { name: 'Backlink Dirs', href: 'https://backlinkdirs.com', src: 'https://backlinkdirs.com/badges/badge-listed-dark.svg', alt: '5 Letter Words listed on Backlink Dirs', enabled: false, note: SUBMIT_FIRST },
   { name: 'Findly', href: 'https://findly.tools', src: 'https://findly.tools/badges/findly-tools-badge-light.svg', alt: '5 Letter Words featured on Findly.tools', enabled: false, note: SUBMIT_FIRST },

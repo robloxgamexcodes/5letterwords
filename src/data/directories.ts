@@ -65,9 +65,9 @@ export const DIRECTORIES: Directory[] = [
   { name: 'SaaSGrow', href: 'https://saasgrow.app?ref=5letterwords.se', src: 'https://saasgrow.app/api/badge?type=verified&style=light', alt: '5 Letter Words on SaaSGrow', enabled: true },
   { name: 'StartupTrusted', href: 'https://startuptrusted.com?ref=5letterwords.se', src: 'https://startuptrusted.com/api/badge?type=verified&style=light', alt: '5 Letter Words on StartupTrusted', enabled: true },
   { name: 'CircleSaaS', href: 'https://circlesaasboard.com', src: 'https://circlesaasboard.com/badge.svgt', alt: '5 Letter Words featured on CircleSaaS', enabled: true },
+  { name: 'Backlink Dirs', href: 'https://backlinkdirs.com/item/5-letter-word-finder', src: 'https://backlinkdirs.com/badges/badge-listed-dark.svg', alt: '5 Letter Words listed on Backlink Dirs', enabled: true },
 
   // ---- Listing badges (disabled until the 5letterwords.se listing exists) --------------------------------------
-  { name: 'CircleSaaS', href: 'https://circlesaasboard.com', src: 'https://circlesaasboard.com/badge.svg', alt: '5 Letter Words featured on CircleSaaS', enabled: false, note: SUBMIT_FIRST },
   { name: 'Forg', href: 'https://forg.to', src: 'https://forg.to/api/badges/shipped/YOUR-SLUG?theme=dark&shape=rounded', alt: '5 Letter Words shipped on Forg', enabled: false, note: SUBMIT_FIRST },
   { name: 'Toolfame', href: 'https://toolfame.com', src: 'https://toolfame.com/badge-light.svg', alt: '5 Letter Words featured on Toolfame', enabled: false, note: SUBMIT_FIRST },
   { name: 'Fazier', href: 'https://fazier.com/launches/5letterwords.se', src: 'https://fazier.com/api/v1//public/badges/launch_badges.svg?badge_type=featured&theme=light', alt: '5 Letter Words featured on Fazier', enabled: false, note: SUBMIT_FIRST },
